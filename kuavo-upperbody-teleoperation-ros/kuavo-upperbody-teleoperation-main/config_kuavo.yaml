@@ -1,0 +1,78 @@
+
+# 关节优化使用每臂前 5 个关节：
+# 左臂:  [-180, -20, -90, -150, -90] ~ [90, 120, 90, 0, 90]
+# 右臂:  [-180, -20, -90, -150, -90] ~ [90, 120, 90, 0, 90]
+lower_bounds: [-180, 0, -90, -150, -90, -180, -120, -90, -150, -90]
+upper_bounds: [90, 120, 90, 0, 90, 90, 0, 90, 0, 90]
+
+# IK 初始姿态（14D, 单位：度），顺序：
+#   [l1, l2, l3, l4, l5, l6, l7, r1, r2, r3, r4, r5, r6, r7]
+init_q: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# VR world frame in left base frame
+left_base:
+  - [0, 1, 0, 0]
+  - [-1, 0, 0, 0]
+  - [0, 0, 1, -1.05]
+  - [0, 0, 0, 1]
+
+# VR world frame in right base frame
+right_base:
+  - [0, 1, 0, 0]
+  - [-1, 0, 0, 0]
+  - [0, 0, 1, -1.05]
+  - [0, 0, 0, 1]
+
+# robot ee frame in human left wrist frame
+left_wrist:
+  - [0, 0, -1, 0]
+  - [0, -1, 0, 0]
+  - [-1, 0, 0, 0]
+  - [0, 0, 0, 1]
+
+# robot ee frame in human right wrist frame
+right_wrist:
+  - [0, 0, 1, 0]
+  - [0, -1, 0, 0]
+  - [1, 0, 0, 0]
+  - [0, 0, 0, 1]
+
+scale_factor: 0.8
+
+# Vision Pro streamer IP (used by teleop_kuavo_7dof.py)
+vision_pro_ip: "192.168.0.106"
+
+# ===================== Teleop (7DoF) parameters =====================
+# q_ready/q_lazy: 14D arm joint targets in DEGREES, order:
+#   [l1..l7, r1..r7]
+# If you keep them all zeros, it matches the default posture derived from init_q.
+q_ready_deg: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+q_lazy_deg:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# When snap toggles Engage/Detach, arm joints will move toward q_ready/q_lazy
+# with this max speed (DEG/s) rather than jumping instantly.
+snap_max_joint_speed_deg_s: 10
+
+# Consider transition finished when max joint error < this (DEG)
+snap_transition_tol_deg: 0.5
+
+# Enter teleop (Engage) only when VR targets are close enough
+# to current robot EE positions (meters).
+engage_target_pos_tol_m: 0.1
+
+# Even after entering Engage, limit joint speed to avoid sudden jumps
+# (DEG/s). This is applied to the IK output each cycle.
+engage_max_joint_speed_deg_s: 10
+
+# Only apply engage_max_joint_speed_deg_s for the first N seconds after
+# entering Engage, then release (directly follow IK solution).
+engage_speed_limit_duration_s: 2.0
+
+# Startup: move from init_q to q_ready with speed limit before allowing teleop.
+startup_enable_transition_to_q_ready: true
+startup_max_joint_speed_deg_s: 10
+startup_transition_tol_deg: 0.5
+
+# Visualization smoothing (first-order low-pass on joint angles before feeding viser).
+# Set to 0 to disable. Larger => smoother but more lag.
+viz_joint_lpf_tau_s: 0.1
